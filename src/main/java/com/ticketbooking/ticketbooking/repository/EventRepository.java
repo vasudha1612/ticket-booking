@@ -16,6 +16,8 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
 
     List<Event> findByStatus(EventStatus status);
 
+    List<Event> findByOrganiser_IdOrderByStartTimeDesc(Long organiserId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Event e where e.id = :id")
     Optional<Event> findByIdForUpdate(@Param("id") Long id);

@@ -3,6 +3,7 @@ package com.ticketbooking.ticketbooking.entity;
 import jakarta.persistence.*;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.time.LocalDateTime;
 @Entity
@@ -127,6 +128,8 @@ public class Event {
         this.capacity = capacity;
     }
 
+
+    @JsonIgnoreProperties({"email", "role"})
     @ManyToOne
     @JoinColumn(name ="organiser_id")
     private User organiser;

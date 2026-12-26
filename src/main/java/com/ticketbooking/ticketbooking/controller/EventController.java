@@ -12,6 +12,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 public class EventController {
@@ -47,6 +49,17 @@ public class EventController {
     @PatchMapping("/events/{id}/cancel")
     public Event cancelEvent(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         return eventService.cancelEvent(id, userId(jwt), isAdmin(jwt));
+    }
+    @GetMapping("/events/{id}")
+    public Event getEvent(@PathVariable Long id) {
+        return eventService.getPublishedEvent(id);
+    }
+
+    @PutMapping("/events/{id}")
+    public Event updateEvent(@PathVariable Long id,
+                             @Valid @RequestBody EventRequest request,
+                             @AuthenticationPrincipal Jwt jwt) {
+        return eventService.updateEvent(id, request, userId(jwt), isAdmin(jwt));
     }
 
     private Long userId(Jwt jwt) {
