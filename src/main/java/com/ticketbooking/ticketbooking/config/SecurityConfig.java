@@ -23,17 +23,26 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            // Safe to disable: the token travels in a header, not a cookie
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/hello", "/events", "/events/*/seats").permitAll()
-                .requestMatchers("/error").permitAll()
-                .requestMatchers(HttpMethod.POST, "/events", "/events/*/seats").hasAnyRole("ORGANISER", "ADMIN")
-                    .requestMatchers(HttpMethod.PATCH,"/events/*/publish","/events/*/cancel").hasAnyRole("ORGANISER","ADMIN")
-                .anyRequest().authenticated())
-            .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(roleConverter())));
+                // Safe to disable: the token travels in a header, not a cookie
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        // Public
+                        .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/events/ai-search").authenticated()   // must come before /events/*
+                        .requestMatchers(HttpMethod.GET, "/hello", "/events", "/events/*", "/events/*/seats").permitAll()
+                        .requestMatchers("/error").permitAll()
+
+                        // Organisers and admins only
+                        .requestMatchers(HttpMethod.POST, "/events", "/events/*/seats").hasAnyRole("ORGANISER", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/events/*").hasAnyRole("ORGANISER", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/events/*/publish", "/events/*/cancel").hasAnyRole("ORGANISER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/tickets/check-in").hasAnyRole("ORGANISER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/events/*/attendees", "/events/*/stats", "/organiser/**").hasAnyRole("ORGANISER", "ADMIN")
+
+                        // Everything else needs a login (register for events, tickets, bookings, profile...)
+                        .anyRequest().authenticated())
+                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(roleConverter())));
         return http.build();
     }
 

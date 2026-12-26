@@ -19,6 +19,7 @@ public interface RegistrationRepository extends JpaRepository<Registration,Long>
 
     List<Registration> findByUser_IdOrderByCreatedAtDesc(Long userId);
 
+    List<Registration> findByEvent_IdAndStatusOrderByCreatedAtAsc(Long eventId, RegistrationStatus status);
     @Lock (LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Event e where e.id =:id")
     Optional<Event> findByIDforUpdate(@Param("id")Long id);

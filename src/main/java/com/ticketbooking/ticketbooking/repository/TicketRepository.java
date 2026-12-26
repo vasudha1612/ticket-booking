@@ -19,6 +19,8 @@ public interface TicketRepository extends JpaRepository<Ticket,Long> {
 
     List<Ticket> findByUser_IdOrderByIssuedAtDesc(Long userId);
 
+    long countByEvent_IdAndStatus(Long eventId, TicketStatus status);
+
     @Modifying
     @Query("Update Ticket t set t.status = :newStatus, t.checkedInAt = :now "
     + "where t.code = :code and t.status = :expected")
